@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1714">
+<title>Betil'in Yumurtaları</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<meta name="apple-mobile-web-app-title" content="Yumurtalar">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root {
+    --krem: #f4ebdd;
+    --murekkep: #1b1714;
+    --kahve: #5a3e2b;
+    --gumus: #c9ced3;
+    --gumus-acik: #eef0f2;
+    --kirmizi: #b3242e;
+    --turuncu: #e2703a;
+    --el: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+    --duz: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--krem);
+    color: var(--murekkep);
+    font-family: var(--duz);
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden;
+  }
+  img { -webkit-user-drag: none; user-select: none; }
+  header {
+    width: 100%;
+    background: var(--murekkep);
+    color: var(--krem);
+    text-align: center;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    position: relative;
+  }
+  header h1 { font-family: var(--el); font-weight: 700; font-size: 2.4rem; margin: 0; letter-spacing: .5px; }
+  header .alt { font-size: .85rem; opacity: .75; margin-top: 2px; }
+  header .parilti { position: absolute; color: var(--gumus-acik); font-size: 1rem; opacity: .9; }
+  main {
+    width: 100%; max-width: 440px;
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 18px 16px 20px;
+  }
+  .sayac { font-size: .95rem; color: var(--kahve); margin-bottom: 2px; text-align: center; }
+  .donus { font-size: .85rem; color: var(--kirmizi); font-weight: 600; min-height: 1.1rem; text-align: center; }
+
+  .sahne {
+    position: relative; width: 240px; height: 300px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; touch-action: manipulation;
+  }
+  .sahne:focus-visible { outline: 3px dashed var(--kahve); outline-offset: 6px; border-radius: 20px; }
+  .yumurta { width: 200px; height: 260px; overflow: visible; }
+  .yumurta .ust, .yumurta .alt-yari { transform-box: view-box; transform-origin: 100px 130px; transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .9s; }
+  .sahne.nefes .yumurta { animation: nefes 3.2s ease-in-out infinite; }
+  @keyframes nefes { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .sahne.sallan .yumurta { animation: sallan .45s ease; }
+  @keyframes sallan {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-9deg); }
+    45% { transform: rotate(8deg); }
+    70% { transform: rotate(-5deg); }
+  }
+  .catlak { fill: none; stroke: var(--murekkep); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; transition: stroke-dashoffset .3s ease, opacity .25s; }
+  .sahne.acildi .catlak { opacity: 0; }
+  .sahne.acildi .ust { transform: translate(-40px, -150px) rotate(-35deg); opacity: 0; }
+  .sahne.acildi .alt-yari { transform: translateY(40px); opacity: 0; }
+  .oyuncak {
+    position: absolute; left: 50%; top: 50%;
+    width: 132px; height: 132px;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform .7s cubic-bezier(.3,1.6,.5,1) .25s;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 14px rgba(27,23,20,.22));
+  }
+  .oyuncak img { width: 100%; height: 100%; display: block; }
+  .sahne.acildi .oyuncak { transform: translate(-50%, -50%) scale(1); }
+  .sahne.acildi .oyuncak img { animation: suzul 3.4s ease-in-out 1s infinite; }
+  @keyframes suzul { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+  .sahne.sifirla .ust, .sahne.sifirla .alt-yari, .sahne.sifirla .oyuncak, .sahne.sifirla .catlak { transition: none !important; }
+  .ipucu { font-family: var(--el); font-size: 1.6rem; color: var(--kahve); margin-top: 4px; min-height: 2rem; text-align: center; }
+  .bekle { text-align: center; color: var(--kahve); font-size: .95rem; margin-top: 4px; min-height: 1.4rem; }
+  .bekle b { font-variant-numeric: tabular-nums; color: var(--murekkep); }
+  .bekle .buyuk { display: block; font-size: 1.9rem; font-weight: 700; letter-spacing: 1px; }
+
+  .parca { position: fixed; pointer-events: none; z-index: 30; will-change: transform, opacity; line-height: 1; }
+  .parca.yazi { font-size: 22px; color: #9aa1a8; }
+  .parca img { width: 26px; height: 26px; display: block; }
+
+  h2.raf-baslik { font-family: var(--el); font-size: 1.7rem; margin: 22px 0 8px; font-weight: 700; }
+  .raf {
+    width: 100%;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    background: var(--murekkep);
+    padding: 12px 10px; border-radius: 16px;
+  }
+  .goz {
+    aspect-ratio: 3 / 4; border-radius: 12px;
+    background: #2b2420; border: 1px solid #3b322c;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 1.6rem; color: #6b5d52;
+    padding: 0; font-family: inherit;
+  }
+  .goz img { width: 38px; height: 38px; }
+  .goz:not(.dolu) img { opacity: .85; }
+  .goz small { font-family: var(--duz); font-size: .68rem; letter-spacing: .5px; color: #8b7d72; }
+  .goz.dolu { background: var(--krem); border-color: var(--gumus); cursor: pointer; }
+  .goz.dolu small { color: var(--kahve); }
+  .goz.bugun { border: 2px dashed var(--gumus-acik); }
+  .goz:focus-visible { outline: 2px solid var(--turuncu); outline-offset: 2px; }
+
+  .ekle {
+    margin-top: 16px;
+    display: none; align-items: center; gap: 8px;
+    background: rgba(27,23,20,.06); color: var(--kahve);
+    border: 1px solid rgba(90,62,43,.25); border-radius: 999px;
+    padding: 9px 16px; font: 600 .85rem var(--duz); cursor: pointer;
+  }
+  .ekle.goster { display: inline-flex; }
+  .ekle img { width: 22px; height: 22px; border-radius: 6px; }
+  .ekle:focus-visible { outline: 2px solid var(--turuncu); outline-offset: 2px; }
+
+  /* Kartlar: Liquid Glass tarzı hafif cam efekti */
+  .perde {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(27,23,20,.28);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .perde.acik { opacity: 1; pointer-events: auto; }
+  .kart {
+    width: 100%; max-width: 440px;
+    background: rgba(244,235,221,.66);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.6);
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    padding: 18px 22px calc(22px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .45s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 -12px 40px rgba(27,23,20,.22);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .kart { background: var(--krem); }
+  }
+  .perde.acik .kart { transform: translateY(0); }
+  .kart .tutamak { width: 40px; height: 5px; border-radius: 3px; background: rgba(27,23,20,.18); margin: 0 auto 10px; }
+  .kart .simge { display: flex; justify-content: center; }
+  .kart .simge img { width: 76px; height: 76px; filter: drop-shadow(0 6px 10px rgba(27,23,20,.18)); }
+  .kart .no { text-align: center; font-size: .8rem; color: var(--kahve); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .kart .not { font-family: var(--el); font-size: 1.75rem; line-height: 1.25; text-align: center; margin: 12px 0 18px; white-space: pre-line; }
+  .kart .kupon { border: 2px dashed var(--kahve); border-radius: 16px; padding: 12px 14px; margin: 0 0 18px; background: rgba(255,255,255,.28); }
+  .kart .kupon .etiket { font-family: var(--duz); font-size: .75rem; letter-spacing: 2px; color: var(--kirmizi); text-align: center; font-weight: 700; }
+  .kart .kupon .not { margin: 6px 0 0; }
+  .btn {
+    display: block; width: 100%;
+    background: var(--murekkep); color: var(--krem);
+    border: 0; border-radius: 999px;
+    padding: 14px; font-size: 1rem; font-weight: 600; font-family: var(--duz);
+    cursor: pointer;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:focus-visible { outline: 3px solid var(--turuncu); outline-offset: 2px; }
+  .ortada { align-items: center; }
+  .ortada .kart { border-radius: 26px; border-bottom: 1px solid rgba(255,255,255,.6); margin: 16px; }
+  .giris .not { font-size: 1.65rem; }
+  .adimlar { margin: 12px 0 18px; padding: 0 0 0 22px; font-size: .95rem; line-height: 1.5; color: var(--murekkep); }
+  .adimlar li { margin-bottom: 6px; }
+  .kart h3 { font-family: var(--el); font-size: 1.9rem; text-align: center; margin: 4px 0 0; }
+
+  .onizleme {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: var(--turuncu); color: #fff; font-size: .75rem; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px; z-index: 40; letter-spacing: .5px; white-space: nowrap;
+  }
+  footer { font-family: var(--el); font-size: 1.2rem; color: var(--kahve); opacity: .7; padding: 6px 0 calc(14px + env(safe-area-inset-bottom)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="parilti" style="left:14%;top:30%">✦</span>
+  <span class="parilti" style="right:12%;top:22%;font-size:.7rem">✦</span>
+  <span class="parilti" style="right:20%;bottom:16%;font-size:.8rem">✧</span>
+  <h1>Betil'in Yumurtaları</h1>
+  <div class="alt" id="altBaslik"></div>
+</header>
+
+<main>
+  <div class="sayac" id="sayac"></div>
+  <div class="donus" id="donus"></div>
+
+  <div class="sahne" id="sahne" role="button" tabindex="0" aria-label="Yumurtaya dokun">
+    <svg class="yumurta" viewBox="0 0 200 260" aria-hidden="true">
+      <defs>
+        <pattern id="leopar" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(18) scale(1.3)">
+          <rect width="64" height="64" fill="#c98a4b"/>
+          <g fill="none" stroke="#2a1c12" stroke-width="4.5" stroke-linecap="round">
+            <path d="M8 10 q6 -7 13 -1 q4 7 -3 11 q-8 3 -10 -4" fill="#a8692f"/>
+            <path d="M38 6 q7 -3 11 3 q2 8 -6 9 q-7 0 -5 -6"/>
+            <path d="M44 36 q8 -6 13 2 q2 8 -6 10 q-9 1 -8 -6" fill="#a8692f"/>
+            <path d="M14 40 q7 -5 12 1 q3 7 -4 10 q-8 2 -9 -5"/>
+            <path d="M27 24 q4 -2 6 2"/>
+            <path d="M54 56 q4 -3 7 1"/>
+            <path d="M2 58 q4 -3 7 1"/>
+          </g>
+          <circle cx="32" cy="54" r="2.4" fill="#2a1c12"/>
+          <circle cx="58" cy="20" r="2" fill="#2a1c12"/>
+        </pattern>
+        <linearGradient id="gumus" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6f7f8"/>
+          <stop offset=".45" stop-color="#c9ced3"/>
+          <stop offset=".7" stop-color="#eef0f2"/>
+          <stop offset="1" stop-color="#9aa1a8"/>
+        </linearGradient>
+        <radialGradient id="parlak" cx=".35" cy=".28" r=".5">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="ustKes"><path d="M0 0 H200 V128 L180 118 L160 134 L140 116 L120 136 L100 118 L80 136 L60 116 L40 134 L20 118 L0 128 Z"/></clipPath>
+        <clipPath id="altKes"><path d="M0 260 H200 V128 L180 118 L160 134 L140 116 L120 136 L100 118 L80 136 L60 116 L40 134 L20 118 L0 128 Z"/></clipPath>
+        <path id="kabuk" d="M100 8 C150 8 190 90 190 160 C190 220 150 252 100 252 C50 252 10 220 10 160 C10 90 50 8 100 8 Z"/>
+      </defs>
+      <ellipse cx="100" cy="254" rx="62" ry="7" fill="#000" opacity=".12"/>
+      <g class="alt-yari" clip-path="url(#altKes)">
+        <use href="#kabuk" id="dolgu1" fill="url(#leopar)"/>
+        <use href="#kabuk" fill="url(#parlak)"/>
+        <use href="#kabuk" fill="none" stroke="#1b1714" stroke-width="3"/>
+      </g>
+      <g class="ust" clip-path="url(#ustKes)">
+        <use href="#kabuk" id="dolgu2" fill="url(#leopar)"/>
+        <use href="#kabuk" fill="url(#parlak)"/>
+        <use href="#kabuk" fill="none" stroke="#1b1714" stroke-width="3"/>
+        <path d="M100 40 C86 26 70 30 76 42 C80 50 94 46 100 40 Z" fill="#b3242e" stroke="#1b1714" stroke-width="2"/>
+        <path d="M100 40 C114 26 130 30 124 42 C120 50 106 46 100 40 Z" fill="#b3242e" stroke="#1b1714" stroke-width="2"/>
+        <path d="M98 42 L90 62 M102 42 L110 62" stroke="#b3242e" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="100" cy="41" r="5" fill="#b3242e" stroke="#1b1714" stroke-width="2"/>
+      </g>
+      <path class="catlak" id="catlak" d="M0 128 L20 118 L40 134 L60 116 L80 136 L100 118 L120 136 L140 116 L160 134 L180 118 L200 128"/>
+    </svg>
+    <div class="oyuncak"><img id="oyuncak" alt=""></div>
+  </div>
+
+  <div class="ipucu" id="ipucu" aria-live="polite"></div>
+  <div class="bekle" id="bekle"></div>
+
+  <h2 class="raf-baslik">Rafın</h2>
+  <div class="raf" id="raf"></div>
+
+  <button class="ekle" id="ekleBtn" type="button"><img src="img/ikon-180.png" alt="">Ana ekrana ekle</button>
+</main>
+
+<footer>✦</footer>
+
+<div class="perde" id="perde" aria-hidden="true">
+  <div class="kart" role="dialog" aria-modal="true" aria-labelledby="kartNot">
+    <div class="tutamak"></div>
+    <div class="simge"><img id="kartSimge" alt=""></div>
+    <div class="no" id="kartNo"></div>
+    <div id="kartGovde"></div>
+    <button class="btn" id="kartKapat">Rafa koy</button>
+  </div>
+</div>
+
+<div class="perde ortada giris" id="giris" aria-hidden="true">
+  <div class="kart" role="dialog" aria-modal="true">
+    <div class="simge"><img src="img/yumurta.png" alt=""></div>
+    <div class="not" id="girisNot"></div>
+    <button class="btn" id="girisBtn">Başlayalım</button>
+  </div>
+</div>
+
+<div class="perde ortada" id="ekleTarif" aria-hidden="true">
+  <div class="kart" role="dialog" aria-modal="true" aria-labelledby="ekleBaslik">
+    <div class="simge"><img src="img/ikon-180.png" alt="" style="border-radius:18px"></div>
+    <h3 id="ekleBaslik">Ana ekrana ekle</h3>
+    <ol class="adimlar" id="ekleAdimlar"></ol>
+    <button class="btn" id="ekleKapat">Tamam</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   AYARLAR VE NOTLAR BURADAN DÜZENLENİR
+   - BASLANGIC: ilk yumurtanın açılacağı an (Türkiye saati)
+   - Sonraki yumurtalar 24'er saat arayla, yine 21.00'de açılır
+   - DONUS: döneceği gün, üstteki "Pazartesiye X gün" sayacı için
+   - YUMURTALAR: ikon = img klasöründeki dosya adı, not = kart metni,
+     kupon: true ise kesik çizgili kupon olarak görünür
+   - Son yumurta gümüş çıkar
+   ============================================================ */
+const BASLANGIC = "2026-11-18T21:00:00+03:00";
+const DONUS = "2026-11-23";
+const ACILIS_YAZI = "Çarşamba akşamı 21.00'de açılıyor";
+const ALT_BASLIK_ONCE = "çok yakında";
+const ALT_BASLIK_SONRA = "her akşam 21.00'de bir tane";
+
+const GIRIS = `Betil,
+Son zamanlarda uzak kalacağız.
+Ben de her akşam sana küçük bir şey bırakmak istedim.
+
+Her akşam 21.00'de bir yumurta açılıyor.`;
+
+const BEKLEME_SOZLERI = [
+  "Daha değil 🙂",
+  "Sallasan da açılmaz",
+  "Sabır, sabır...",
+  "Merak ettin, değil mi?",
+  "Kurcalama bakayım",
+  "Çarşamba akşamı, söz"
+];
+
+const YUMURTALAR = [
+  { ikon: "leopard", not: "İyi yolculuklar.\nİlk yumurtadan leopar çıktı.\nŞans değil, bu yumurtalar seni tanıyor." },
+  { ikon: "kahve", kupon: true, not: "Bir kahve benden.\nDöndüğün hafta yeri ve saati sen seç." },
+  { ikon: "yildiz", not: "Burada her şey aynı.\nTek fark sen yoksun, o da çok belli oluyor." },
+  { ikon: "ayicik", kupon: true, not: "Bir adet uzun sarılma.\nPazartesiden itibaren geçerli.\nİadesi yok, devredilemez." },
+  { ikon: "mektup", not: "Sonunda geliyorsun.\nKahve kuponun da sarılma kuponun da hazır.\nSeni çok özledim.\nYolun açık olsun." }
+];
+
+/* ============================================================ */
+
+const ANAHTAR = "betil-yumurta-v2";
+const TZ = "Europe/Istanbul";
+const GUN = 86400000;
+const BAS = Date.parse(BASLANGIC);
+const N = YUMURTALAR.length;
+const resim = ad => `img/${ad}.png`;
+
+const P = new URLSearchParams(location.search).get("onizleme");
+const ONIZLEME = P !== null;
+const KAYMA = !ONIZLEME ? 0
+  : (P === "bekleme" ? BAS - 2 * GUN - 5 * 3600000 : BAS + (N - 1) * GUN + 60000) - Date.now();
+const simdi = () => Date.now() + KAYMA;
+
+let durum;
+if (ONIZLEME) {
+  durum = { acilan: [], giris: false };
+  const e = document.createElement("div");
+  e.className = "onizleme";
+  e.textContent = P === "bekleme" ? "ÖNİZLEME · bekleme ekranı" : "ÖNİZLEME · kaydedilmiyor";
+  document.body.appendChild(e);
+} else {
+  try { durum = JSON.parse(localStorage.getItem(ANAHTAR)); } catch (e) { durum = null; }
+  if (!durum || !Array.isArray(durum.acilan)) durum = { acilan: [], giris: false };
+}
+function kaydet() { if (!ONIZLEME) try { localStorage.setItem(ANAHTAR, JSON.stringify(durum)); } catch (e) {} }
+
+const gunAdi = (i, tur) => new Date(BAS + i * GUN).toLocaleDateString("tr-TR", { weekday: tur, timeZone: TZ });
+const tarihStr = t => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
+function gunFarki(a, b) {
+  const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / GUN);
+}
+function sure(ms) {
+  ms = Math.max(0, ms);
+  const p = n => String(n).padStart(2, "0");
+  const g = Math.floor(ms / GUN), s = Math.floor(ms % GUN / 3600000), d = Math.floor(ms % 3600000 / 60000), sn = Math.floor(ms % 60000 / 1000);
+  return (g ? g + " gün " : "") + `${p(s)}:${p(d)}:${p(sn)}`;
+}
+const basladi = () => simdi() >= BAS;
+const acilabilir = () => basladi() ? Math.min(N, Math.floor((simdi() - BAS) / GUN) + 1) : 0;
+
+const $ = id => document.getElementById(id);
+const sahne = $("sahne"), catlak = $("catlak"), oyuncak = $("oyuncak");
+const catlakBoy = catlak.getTotalLength();
+catlak.style.strokeDasharray = catlakBoy;
+
+let aktif = -1, dokunus = 0, kilit = false, takilma = 0, sonA = acilabilir();
+
+function oyuncakKoy(i) {
+  if (i === undefined || i < 0) oyuncak.removeAttribute("src");
+  else oyuncak.src = resim(YUMURTALAR[i].ikon);
+}
+
+function sifirla(acik) {
+  sahne.classList.add("sifirla");
+  sahne.classList.toggle("acildi", acik);
+  void sahne.offsetWidth;
+  sahne.classList.remove("sifirla");
+}
+
+function ciz() {
+  const bas = basladi(), a = acilabilir(), acilan = durum.acilan.length;
+  aktif = -1;
+  for (let i = 0; i < a; i++) if (!durum.acilan.includes(i)) { aktif = i; break; }
+  dokunus = 0; kilit = false;
+  sifirla(false);
+  catlak.style.strokeDashoffset = catlakBoy;
+  const son = aktif === N - 1;
+  $("dolgu1").setAttribute("fill", son ? "url(#gumus)" : "url(#leopar)");
+  $("dolgu2").setAttribute("fill", son ? "url(#gumus)" : "url(#leopar)");
+  oyuncakKoy(aktif);
+  sahne.classList.toggle("nefes", !bas || aktif >= 0);
+  sahne.style.visibility = "visible";
+  $("altBaslik").textContent = bas ? ALT_BASLIK_SONRA : ALT_BASLIK_ONCE;
+
+  if (!bas) {
+    $("sayac").textContent = "Sana bir şey hazırladım";
+    sahne.setAttribute("aria-label", "Yumurta henüz açılmadı");
+    $("ipucu").textContent = "";
+  } else if (aktif >= 0) {
+    $("sayac").textContent = `Yumurta ${aktif + 1} / ${N}`;
+    sahne.setAttribute("aria-label", "Yumurtaya dokun");
+    $("ipucu").textContent = son ? "son yumurta, gümüş olanı" : "dokun!";
+  } else {
+    $("sayac").textContent = acilan >= N ? "Hepsini açtın" : `${acilan} / ${N} yumurta açıldı`;
+    const sonAcilan = durum.acilan[durum.acilan.length - 1];
+    if (sonAcilan !== undefined) {
+      oyuncakKoy(sonAcilan);
+      sifirla(true);
+      sahne.setAttribute("aria-label", "Son açtığın notu tekrar oku");
+    } else sahne.style.visibility = "hidden";
+    $("ipucu").textContent = acilan >= N ? "Hepsi senin ✦" : "Bu akşamın yumurtası açıldı";
+  }
+  rafCiz();
+  sayaclar();
+  if (bas && !durum.giris) perdeAc("giris");
+}
+
+function sayaclar() {
+  const t = simdi(), a = acilabilir();
+  if (!basladi()) {
+    $("bekle").innerHTML = `${ACILIS_YAZI}<b class="buyuk">${sure(BAS - t)}</b>`;
+  } else if (aktif < 0 && a < N) {
+    $("bekle").innerHTML = `Sıradaki yumurta <b>${sure(BAS + a * GUN - t)}</b> sonra`;
+  } else $("bekle").textContent = "";
+
+  const kalan = gunFarki(tarihStr(t), DONUS);
+  $("donus").textContent = !basladi() || kalan < 0 ? ""
+    : kalan === 0 ? "Bugün geliyorsun ✦"
+    : kalan === 1 ? "Yarın geliyorsun"
+    : `Pazartesiye ${kalan} gün`;
+}
+
+setInterval(() => {
+  const a = acilabilir();
+  if (a !== sonA && !kilit) { sonA = a; ciz(); }
+  else sayaclar();
+}, 1000);
+
+function rafCiz() {
+  const raf = $("raf"); raf.innerHTML = "";
+  const a = acilabilir();
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement("button");
+    b.className = "goz";
+    const g = document.createElement("small");
+    g.textContent = gunAdi(i, "short");
+    let ic;
+    if (durum.acilan.includes(i)) {
+      b.classList.add("dolu");
+      ic = document.createElement("img"); ic.src = resim(YUMURTALAR[i].ikon); ic.alt = "";
+      b.setAttribute("aria-label", `${gunAdi(i, "long")} akşamının notunu aç`);
+      b.onclick = () => kartAc(i);
+    } else {
+      if (i === aktif) b.classList.add("bugun");
+      if (i < a) { ic = document.createElement("img"); ic.src = resim("yumurta"); ic.alt = ""; }
+      else { ic = document.createElement("span"); ic.textContent = "?"; }
+      b.disabled = true;
+      b.setAttribute("aria-label", i < a ? "Açılmayı bekleyen yumurta" : `${gunAdi(i, "long")} akşamı açılacak`);
+    }
+    b.append(ic, g);
+    raf.appendChild(b);
+  }
+}
+
+function perdeAc(id) { $(id).classList.add("acik"); $(id).setAttribute("aria-hidden", "false"); }
+function perdeKapat(id) { $(id).classList.remove("acik"); $(id).setAttribute("aria-hidden", "true"); }
+
+function kartAc(i) {
+  const y = YUMURTALAR[i];
+  $("kartSimge").src = resim(y.ikon);
+  $("kartNo").textContent = `${gunAdi(i, "long")} akşamı`;
+  const g = $("kartGovde"); g.innerHTML = "";
+  const not = document.createElement("div");
+  not.className = "not"; not.id = "kartNot"; not.textContent = y.not;
+  if (y.kupon) {
+    const k = document.createElement("div"); k.className = "kupon";
+    const e = document.createElement("div"); e.className = "etiket"; e.textContent = "KUPON";
+    k.append(e, not); g.appendChild(k);
+  } else g.appendChild(not);
+  perdeAc("perde");
+}
+$("kartKapat").onclick = () => perdeKapat("perde");
+for (const id of ["perde", "ekleTarif"]) $(id).addEventListener("click", e => { if (e.target.id === id) perdeKapat(id); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { perdeKapat("perde"); perdeKapat("ekleTarif"); } });
+
+$("girisNot").textContent = GIRIS;
+$("girisBtn").onclick = () => { durum.giris = true; kaydet(); perdeKapat("giris"); };
+
+function patlat(x, y) {
+  const parcalar = ["k", "k", "✦", "k", "✧", "k", "✦", "k", "k", "✦", "k", "✧", "k", "✦"];
+  parcalar.forEach((p, i) => {
+    const el = document.createElement("span");
+    el.className = "parca";
+    if (p === "k") { const im = document.createElement("img"); im.src = resim("kalp"); im.alt = ""; el.appendChild(im); }
+    else { el.classList.add("yazi"); el.textContent = p; }
+    el.style.left = x + "px"; el.style.top = y + "px";
+    document.body.appendChild(el);
+    const aci = (Math.PI * 2 * i) / parcalar.length + Math.random() * .4;
+    const r = 90 + Math.random() * 70;
+    el.animate([
+      { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+      { opacity: 1, offset: .75 },
+      { transform: `translate(calc(-50% + ${Math.cos(aci) * r}px), calc(-50% + ${Math.sin(aci) * r - 40}px)) scale(1.1) rotate(${(Math.random() - .5) * 60}deg)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 400, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => el.remove();
+  });
+}
+
+function salla() { sahne.classList.remove("sallan"); void sahne.offsetWidth; sahne.classList.add("sallan"); }
+
+function dokun() {
+  if (kilit) return;
+  if (!basladi()) {
+    if (navigator.vibrate) navigator.vibrate(15);
+    salla();
+    $("ipucu").textContent = BEKLEME_SOZLERI[takilma++ % BEKLEME_SOZLERI.length];
+    return;
+  }
+  if (aktif < 0) {
+    const sonAcilan = durum.acilan[durum.acilan.length - 1];
+    if (sonAcilan !== undefined) kartAc(sonAcilan);
+    return;
+  }
+  if (navigator.vibrate) navigator.vibrate(dokunus < 2 ? 15 : 40);
+  dokunus++;
+  salla();
+  catlak.style.strokeDashoffset = catlakBoy * (1 - dokunus / 3);
+  if (dokunus < 3) { $("ipucu").textContent = ["dokun!", "bir daha!", "son bir kez!"][dokunus]; return; }
+
+  kilit = true;
+  const i = aktif;
+  setTimeout(() => {
+    sahne.classList.add("acildi");
+    const r = sahne.getBoundingClientRect();
+    patlat(r.left + r.width / 2, r.top + r.height / 2);
+    $("ipucu").textContent = "";
+    durum.acilan.push(i); kaydet();
+    setTimeout(() => kartAc(i), 1100);
+    setTimeout(ciz, 1500);
+  }, 350);
+}
+sahne.addEventListener("click", dokun);
+sahne.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dokun(); } });
+
+/* ---------- Ana ekrana ekle ---------- */
+const uygulamaModu = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let kurulumIstegi = null;
+if (!uygulamaModu) $("ekleBtn").classList.add("goster");
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); kurulumIstegi = e; });
+addEventListener("appinstalled", () => $("ekleBtn").classList.remove("goster"));
+$("ekleBtn").onclick = async () => {
+  if (kurulumIstegi) {
+    kurulumIstegi.prompt();
+    await kurulumIstegi.userChoice.catch(() => {});
+    kurulumIstegi = null;
+    return;
+  }
+  const adimlar = ios ? [
+    "Safari'de Paylaş simgesine dokun. Görmüyorsan alttaki ··· menüsünün içindedir.",
+    "Listeden “Ana Ekrana Ekle”yi seç.",
+    "Sağ üstteki “Ekle”ye dokun.",
+    "Bundan sonra yumurtaları ana ekrandaki ikondan aç."
+  ] : [
+    "Tarayıcının menüsünü aç (sağ üstteki ⋮).",
+    "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.",
+    "Bundan sonra yumurtaları ana ekrandaki ikondan aç."
+  ];
+  const ol = $("ekleAdimlar"); ol.innerHTML = "";
+  for (const a of adimlar) { const li = document.createElement("li"); li.textContent = a; ol.appendChild(li); }
+  perdeAc("ekleTarif");
+};
+$("ekleKapat").onclick = () => perdeKapat("ekleTarif");
+
+if ("serviceWorker" in navigator && !ONIZLEME) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+ciz();
+</script>
+</body>
+</html>
