@@ -1,9 +1,13 @@
 // Önce ağdan dener, internet yoksa son kaydedilen sürümü açar.
 // Böylece notlar sonradan değişirse güncel hali gelir.
-const CACHE = "yumurta-v1";
+const CACHE = "surpriz-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys()
+    .then(adlar => Promise.all(adlar.filter(a => a !== CACHE).map(a => caches.delete(a))))
+    .then(() => self.clients.claim())
+));
 
 self.addEventListener("fetch", e => {
   const r = e.request;
