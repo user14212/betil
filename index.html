@@ -188,6 +188,7 @@
   .kasa-goz small { font-size: .75rem; color: #a89a8e; letter-spacing: .5px; }
   .kasa-goz.acik { background: var(--krem); color: var(--murekkep); border-color: var(--gumus); }
   .kasa-goz.acik small { color: var(--kahve); }
+  .kasa-goz.sallan img { animation: sallan .45s ease; }
 
   .ekle {
     margin-top: 16px;
@@ -630,7 +631,20 @@ const KILIT = {
   baslik: "Son sürpriz",
   alt: "Bu kutunun şifresi internette değil, bende.\nYanımdayken söyleyeceğim.",
   yanlis: "Olmadı",
-  bekle: "Tahmin etmek yok 🙂\nBiraz sonra yeniden deneyebilirsin."
+  bekle: "Tahmin etmek yok 🙂\nBiraz sonra yeniden deneyebilirsin.",
+  // Son yumurtadan önce kasaya basınca sırayla çıkar, sonuncusu ekranda kalır
+  erken: [
+    "Seni gidiii 🙂",
+    "Hani basmayacaktın?",
+    "Basmaasanaa yavrum",
+    "Bir daha basarsan öperim",
+    "Yerim ha",
+    "Etme yavrum",
+    "Meraklı senii",
+    "Yanımdayken açarız demiştim",
+    "Zaman hızlı geçiyor",
+    "Seni seviyorum"
+  ]
 };
 const DENEME_HAKKI = 3;
 const BEKLEME_DK = 15;
@@ -694,7 +708,7 @@ const kazi = $("kazi"), tuval = $("kaziTuval"), kctx = tuval.getContext("2d");
 const catlakBoy = catlak.getTotalLength();
 catlak.style.strokeDasharray = catlakBoy;
 
-let aktif = -1, gosterilen = -1, dokunus = 0, kilit = false, takilma = 0, sonA = acilabilir();
+let aktif = -1, gosterilen = -1, dokunus = 0, kilit = false, takilma = 0, kasaErken = 0, sonA = acilabilir();
 
 function mod(m) { sahne.hidden = m !== "yumurta"; kazi.hidden = m !== "kazi"; }
 
@@ -811,7 +825,13 @@ function kasaGoz() {
   b.append(im, yazi);
   b.setAttribute("aria-label", acik ? "Son sürprizi tekrar aç" : "Kilitli son sürpriz");
   b.onclick = () => {
-    if (!basladi()) { $("ipucu").textContent = "Önce sürprizler 🙂"; titret(15); return; }
+    // Şifre ekranı ancak son (gümüş, anahtarlı) yumurta açıldıktan sonra gelir
+    if (!acik && !durum.acilan.includes(N - 1)) {
+      titret(15);
+      salla(b);
+      sm.textContent = KILIT.erken[Math.min(kasaErken++, KILIT.erken.length - 1)];
+      return;
+    }
     acik ? sonuTekrarAc() : kilitAc();
   };
   return b;
