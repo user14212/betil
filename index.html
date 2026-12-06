@@ -298,6 +298,40 @@
   .son.acik { opacity: 1; pointer-events: auto; }
   .son .yildizlar span { position: absolute; color: var(--gumus-acik); opacity: .0; animation: pirilti 3.6s ease-in-out infinite; }
   @keyframes pirilti { 0%,100% { opacity: .1; } 50% { opacity: .8; } }
+
+  /* ---------- Bildin (doğru şifre, saati gelmedi) ---------- */
+  .bildin { justify-content: center; text-align: center; }
+  .bildin .yildizlar span { animation-duration: 2.2s; }
+  .bildin-ic { position: relative; max-width: 340px; }
+  .bildin-kilit { position: relative; width: 96px; height: 116px; margin: 0 auto 22px; }
+  .bildin-asma { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 30%; filter: drop-shadow(0 0 18px rgba(238,240,242,.35)); }
+  .bildin.acik .bildin-asma { animation: bildinSalla .9s 1.5s ease-in-out; }
+  .bildin.acik .bildin-asma .kanca { animation: neredeyse 1.3s .5s ease-in-out; }
+  @keyframes neredeyse { 0%,100% { transform: translateY(0); } 30%,50% { transform: translateY(-8px); } 70% { transform: translateY(0); } }
+  @keyframes bildinSalla {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-11deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(2deg); }
+  }
+  .patlama { position: absolute; left: 50%; top: 62%; width: 0; height: 0; }
+  .patlama span { position: absolute; left: 0; top: 0; color: var(--gumus-acik); font-size: var(--b); opacity: 0; text-shadow: 0 0 8px rgba(238,240,242,.8); }
+  .bildin.acik .patlama span { animation: patla 1.4s var(--g) cubic-bezier(.15,.7,.3,1) both; }
+  @keyframes patla {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.2); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(90deg); }
+  }
+  .bildin-baslik {
+    font-family: var(--el); font-weight: 700; font-size: 3.6rem; line-height: 1; margin: 0;
+    color: var(--gumus-acik); text-shadow: 0 0 22px rgba(238,240,242,.45);
+    opacity: 0; transform: scale(.6);
+  }
+  .bildin.acik .bildin-baslik { animation: bildinBuyu .8s .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes bildinBuyu { to { opacity: 1; transform: none; } }
+  .bildin-alt { margin: 14px 0 30px; font-size: 1.1rem; line-height: 1.45; white-space: pre-line; opacity: 0; transition: opacity .8s 1.3s; }
+  .bildin.acik .bildin-alt { opacity: 1; }
+  .bildin-tamam { max-width: 220px; margin: 0 auto; background: var(--krem); color: var(--murekkep); opacity: 0; transition: opacity .6s 2.2s; }
+  .bildin.acik .bildin-tamam { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .bildin-baslik { opacity: 1; transform: none; } }
   .son-ic { width: 100%; max-width: 420px; margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
   .son-etiket { font-size: .72rem; letter-spacing: 4px; color: var(--gumus); margin-bottom: 14px; }
   .mektup { font-family: var(--el); font-size: clamp(1.2rem, 2.85vh, 1.6rem); line-height: 1.26; }
@@ -586,6 +620,38 @@
   </div>
 </div>
 
+<div class="son bildin" id="bildin" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bildinBaslik">
+  <div class="yildizlar" aria-hidden="true">
+    <span style="left:10%;top:12%">✦</span><span style="left:84%;top:10%;font-size:.7rem;animation-delay:.9s">✦</span>
+    <span style="left:72%;top:80%;animation-delay:.4s">✧</span><span style="left:16%;top:74%;font-size:.75rem;animation-delay:1.5s">✦</span>
+    <span style="left:44%;top:6%;font-size:.65rem;animation-delay:1.9s">✧</span><span style="left:90%;top:48%;font-size:.8rem;animation-delay:.2s">✦</span>
+    <span style="left:6%;top:42%;font-size:.9rem;animation-delay:1.1s">✧</span><span style="left:58%;top:92%;font-size:.7rem;animation-delay:.7s">✦</span>
+    <span style="left:30%;top:28%;font-size:.6rem;animation-delay:1.7s">✦</span><span style="left:66%;top:24%;font-size:.85rem;animation-delay:.5s">✧</span>
+  </div>
+  <div class="bildin-ic">
+    <div class="bildin-kilit">
+      <svg class="bildin-asma" viewBox="0 0 58 70" aria-hidden="true">
+        <defs>
+          <linearGradient id="bildinGumus" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6f7f8"/>
+            <stop offset=".45" stop-color="#c9ced3"/>
+            <stop offset=".7" stop-color="#eef0f2"/>
+            <stop offset="1" stop-color="#9aa1a8"/>
+          </linearGradient>
+        </defs>
+        <path class="kanca" d="M15 32 V20 a14 14 0 0 1 28 0 V32" fill="none" stroke="#c9ced3" stroke-width="6" stroke-linecap="round"/>
+        <rect x="4" y="30" width="50" height="38" rx="10" fill="url(#bildinGumus)" stroke="#1b1714" stroke-width="3"/>
+        <circle cx="29" cy="46" r="5" fill="#1b1714"/>
+        <path d="M29 48 V58" stroke="#1b1714" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="patlama" id="bildinPatlama" aria-hidden="true"></div>
+    </div>
+    <h2 class="bildin-baslik" id="bildinBaslik"></h2>
+    <p class="bildin-alt" id="bildinAlt"></p>
+    <button class="btn bildin-tamam" id="bildinTamam" type="button">Tamam</button>
+  </div>
+</div>
+
 <canvas class="kar" id="kar" aria-hidden="true"></canvas>
 <canvas class="konfeti" id="konfeti" aria-hidden="true"></canvas>
 
@@ -595,7 +661,12 @@
    - ILK_GUN: ilk günün tarihi (Türkiye saati)
    - ACILISLAR: gun = ILK_GUN'den kaç gün sonra, saat = açılış saati,
      tur = "kazi" (kazı kazan) ya da "yumurta", ikon = img klasöründeki
-     dosya adı, not = kart metni, gumus: true ise yumurta gümüş çıkar
+     dosya adı, not = kart metni, gumus: true ise yumurta gümüş çıkar.
+     Liste saat sırasında olmalı.
+   - KASA_ACILIS: doğru şifre bu andan önce kutuyu açmaz. Saat telefondan
+     değil, sitenin sunucusundan alınır.
+   - BILDIRIM: uygulama açılışları ve şifre denemeleri bu ntfy konusuna
+     sayı olarak gider. Siteyi bir kez sonuna ?ben ekleyerek açan cihaz sayılmaz.
    - Son sürprizin metni şifrelidir, KASA satırında durur. Düz metni
      repo dışındaki gizli/son.json dosyasındadır. Değiştirince:
      node scripts/son-sifrele.mjs gizli/son.json <şifre> hediye/index.html
@@ -607,9 +678,11 @@ const ACILISLAR = [
   { gun: 0, saat: "21:00", tur: "yumurta", ikon: "kamera", not: "Bu sürprizin karşılığında senden minicik bir şey istiyorum.\nŞu anki hâlinin bir fotoğrafı.\nSeni göresim geldi de." },
   { gun: 1, saat: "12:00", tur: "kazi", ikon: "sinema", not: "Birlikte sinemaya gitme kuponu kazandın." },
   { gun: 1, saat: "21:00", tur: "yumurta", ikon: "gulumseme", not: "Seninle mesajlaşırken gülümsediğimi fark ettim.\nBil diye söylemek istedim." },
-  { gun: 2, saat: "12:00", tur: "kazi", ikon: "kardanadam", not: "Kar yağınca kardan adam yapma kuponu kazandın." },
-  { gun: 2, saat: "21:00", tur: "yumurta", ikon: "anahtar", gumus: true, not: "Anahtarı buldun ama şifre hâlâ bende.\nSon sürprizi açmak için sanırım buluşmamız gerekiyor." }
+  { gun: 2, saat: "12:00", tur: "yumurta", ikon: "anahtar", gumus: true, not: "Anahtarı buldun ama şifre hâlâ bende.\nSon sürprizi açmak için sanırım buluşmamız gerekiyor." },
+  { gun: 2, saat: "21:00", tur: "kazi", ikon: "kardanadam", not: "Kar yağınca kardan adam yapma kuponu kazandın." }
 ];
+
+const KASA_ACILIS = { gun: 2, saat: "12:40" };
 
 const GIRIS = `Betil,
 Bu uygulamanın tek bir kullanıcısı var.
@@ -630,9 +703,12 @@ const BEKLEME_SOZLERI = [
 const KILIT = {
   baslik: "Son sürpriz",
   alt: "Bu kutunun şifresi internette değil, bende.\nYanımdayken söyleyeceğim.",
-  yanlis: "Olmadı",
-  bekle: "Tahmin etmek yok 🙂\nBiraz sonra yeniden deneyebilirsin.",
-  // Son yumurtadan önce kasaya basınca sırayla çıkar, sonuncusu ekranda kalır
+  // Doğru şifre KASA_ACILIS'tan önce girilirse tam ekran çıkar, kutu açılmaz
+  bildinBaslik: "Bildin!",
+  bildin: "Ama bu kutu sadece\nyanımdayken açılıyor.",
+  baglanti: "Açmak için internete bağlan.",
+  bekle: "Şimdilik bu kadar tahmin 🙂\nBiraz sonra yeniden deneyebilirsin.",
+  // Yanlış tahminlerde sırayla çıkar, sonuncusu ekranda kalır
   erken: [
     "Seni gidiii 🙂",
     "Hani basmayacaktın?",
@@ -649,6 +725,8 @@ const KILIT = {
 const DENEME_HAKKI = 3;
 const BEKLEME_DK = 15;
 
+const BILDIRIM = "https://ntfy.sh/8k76ce9hp576fj3qvz3v";
+
 const KASA = {"s":"bDTgDax12XT8UrgWpCxS6Q==","iv":"pMQXlPVIS8RKe2DI","n":250000,"v":"sfwX2Mu5fMNVsQF9hwtfps44o7ecL1dgeiLmQX6o3gjxxrsYeIePMkmAEHqE0I6NmIAWQgQXqr1GuuWTUiGyF81kBVbxI74gGMdTtLoVTKc85UALlpYXBUn7zW82a3LQF+5a+vOVkkMZY9gNEyfhxn5GlHiX7iO/fa9eg54HOxjMeq1ajbP+pTsDqNy7ElH6a0FupgAyMqH4Rw7lBnjFam3ICJflUI6bWzZ+eD2I3EORQrvFn2K19qPlxHsTfdwQOJ5eONS5KD3PbRnRTmrW5VXy6Q5P"};
 
 /* ============================================================ */
@@ -660,11 +738,13 @@ const GUN0 = Date.parse(ILK_GUN + "T00:00:00+03:00");
 const N = ACILISLAR.length;
 const GUN_SAYISI = Math.max(...ACILISLAR.map(s => s.gun)) + 1;
 const resim = ad => `img/${ad}.png`;
-function zaman(i) {
-  const [s, d] = ACILISLAR[i].saat.split(":").map(Number);
-  return GUN0 + ACILISLAR[i].gun * GUN + s * SAAT + d * DK;
+function anZamani(a) {
+  const [s, d] = a.saat.split(":").map(Number);
+  return GUN0 + a.gun * GUN + s * SAAT + d * DK;
 }
+const zaman = i => anZamani(ACILISLAR[i]);
 const BAS = zaman(0);
+const KASA_ZAMANI = anZamani(KASA_ACILIS);
 
 const P = new URLSearchParams(location.search).get("onizleme");
 const ONIZLEME = P !== null;
@@ -674,7 +754,7 @@ const KAYMA = !ONIZLEME ? 0
     : zaman(N - 1) + DK) - Date.now();
 const simdi = () => Date.now() + KAYMA;
 
-const bosDurum = () => ({ acilan: [], giris: false, kasa: { acik: false, sec: null, pin: null }, yanlis: 0, kilitBitis: 0 });
+const bosDurum = () => ({ acilan: [], giris: false, kasa: { acik: false, sec: null, pin: null }, yanlis: 0, kilitBitis: 0, istat: { giris: 0, tahmin: 0 } });
 let durum;
 if (ONIZLEME) {
   durum = bosDurum();
@@ -686,8 +766,28 @@ if (ONIZLEME) {
   try { durum = JSON.parse(localStorage.getItem(ANAHTAR)); } catch (e) { durum = null; }
   if (!durum || !Array.isArray(durum.acilan)) durum = bosDurum();
   if (!durum.kasa) durum.kasa = { acik: false, sec: null, pin: null };
+  if (!durum.istat) durum.istat = { giris: 0, tahmin: 0 };
 }
 function kaydet() { if (!ONIZLEME) try { localStorage.setItem(ANAHTAR, JSON.stringify(durum)); } catch (e) {} }
+
+/* ---------- Sayaç ---------- */
+if (new URLSearchParams(location.search).has("ben")) try { localStorage.setItem(ANAHTAR + "-ben", "1"); } catch (e) {}
+const BEN = (() => { try { return localStorage.getItem(ANAHTAR + "-ben") === "1"; } catch (e) { return false; } })();
+function bildir(metin) {
+  if (ONIZLEME || BEN) return;
+  try { fetch(BILDIRIM, { method: "POST", mode: "no-cors", body: metin, keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function girisSay() {
+  durum.istat.giris++; kaydet();
+  bildir(`Uygulama açıldı (${durum.istat.giris}. kez)`);
+}
+// Ana ekrandan açılan uygulama çoğu zaman yeniden yüklenmez, 5 dakikadan uzun aradan sonra dönüş de giriş sayılır
+let gizlendi = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) gizlendi = Date.now();
+  else if (gizlendi && Date.now() - gizlendi > 5 * DK) { gizlendi = 0; girisSay(); }
+});
+girisSay();
 
 const gunAdi = (g, tur) => new Date(GUN0 + g * GUN + 12 * SAAT).toLocaleDateString("tr-TR", { weekday: tur, timeZone: TZ });
 const vakit = s => (s.saat < "17:00" ? "öğlen" : "akşamı");
@@ -747,7 +847,7 @@ function ciz() {
     else { mod("yumurta"); yumurtaHazirla(son, true); sahne.setAttribute("aria-label", "Son açtığın notu tekrar oku"); }
     $("ipucu").textContent = acilan >= N
       ? (durum.kasa.acik ? "Hepsi senin ✦" : "Bir tek kilitli kutu kaldı")
-      : (son !== undefined && ACILISLAR[son].tur === "kazi" ? "Öğlenin sürprizi açıldı" : "Bu akşamın yumurtası açıldı");
+      : son === undefined ? "" : `${vakit(ACILISLAR[son]) === "öğlen" ? "Öğlenin" : "Bu akşamın"} ${ACILISLAR[son].tur === "kazi" ? "sürprizi" : "yumurtası"} açıldı`;
   }
   rafCiz();
   sayaclar();
@@ -779,11 +879,11 @@ function rafCiz() {
   const a = acilabilir();
   raf.append(hucre("bas", ""));
   for (let g = 0; g < GUN_SAYISI; g++) raf.append(hucre("bas", gunAdi(g, "short")));
-  for (const tur of ["kazi", "yumurta"]) {
-    const ornek = ACILISLAR.find(s => s.tur === tur);
-    raf.append(hucre("satir", ornek ? saatYazi(ornek) : ""));
+  // Satırlar saate göre, bir günde kazı ile yumurtanın yeri değişebilir
+  for (const saat of [...new Set(ACILISLAR.map(s => s.saat))].sort()) {
+    raf.append(hucre("satir", saatYazi({ saat })));
     for (let g = 0; g < GUN_SAYISI; g++) {
-      const i = ACILISLAR.findIndex(s => s.gun === g && s.tur === tur);
+      const i = ACILISLAR.findIndex(s => s.gun === g && s.saat === saat);
       raf.append(i < 0 ? hucre("goz", "") : goz(i, a));
     }
   }
@@ -824,16 +924,7 @@ function kasaGoz() {
   yazi.append(st, sm);
   b.append(im, yazi);
   b.setAttribute("aria-label", acik ? "Son sürprizi tekrar aç" : "Kilitli son sürpriz");
-  b.onclick = () => {
-    // Şifre ekranı ancak son (gümüş, anahtarlı) yumurta açıldıktan sonra gelir
-    if (!acik && !durum.acilan.includes(N - 1)) {
-      titret(15);
-      salla(b);
-      sm.textContent = KILIT.erken[Math.min(kasaErken++, KILIT.erken.length - 1)];
-      return;
-    }
-    acik ? sonuTekrarAc() : kilitAc();
-  };
+  b.onclick = () => acik ? sonuTekrarAc() : kilitAc();
   return b;
 }
 
@@ -862,7 +953,7 @@ document.addEventListener("keydown", e => {
     if (/^[0-9]$/.test(e.key)) { tus(e.key); return; }
     if (e.key === "Backspace") { tus("sil"); return; }
   }
-  if (e.key === "Escape") { perdeKapat("perde"); perdeKapat("ekleTarif"); perdeKapat("kilitPerde"); }
+  if (e.key === "Escape") { perdeKapat("perde"); perdeKapat("ekleTarif"); perdeKapat("kilitPerde"); bildinKapat(); }
 });
 
 for (const satir of GIRIS.split("\n")) { const s = document.createElement("span"); s.textContent = satir || " "; $("girisNot").appendChild(s); }
@@ -1132,15 +1223,42 @@ async function coz(p) {
   return JSON.parse(new TextDecoder().decode(acik));
 }
 
+// Telefonun saati ileri alınarak kutu açılmasın diye saat sitenin sunucusundan gelir
+async function sunucuSaati() {
+  if (ONIZLEME) return simdi();
+  try {
+    const r = await fetch(location.pathname + "?saat=" + Date.now(), { method: "HEAD", cache: "no-store" });
+    const t = Date.parse(r.headers.get("Date"));
+    return Number.isNaN(t) ? null : t;
+  } catch (e) { return null; }
+}
+
 async function dene() {
   pinMesgul = true;
   let veri = null;
   try { veri = await coz(pin); } catch (e) { veri = null; }
+  const t = veri ? await sunucuSaati() : null;
+  const sira = ++durum.istat.tahmin;
+  if (veri && t === null && Date.now() >= KASA_ZAMANI) {
+    durum.yanlis = 0; kaydet();
+    $("kilitMesaj").textContent = KILIT.baglanti;
+    setTimeout(() => { pin = ""; noktaCiz(); pinMesgul = false; }, 550);
+    return;
+  }
+  if (veri && (t === null || t < KASA_ZAMANI)) {
+    $("noktalar").classList.add("dogru");
+    titret([30, 80, 30]);
+    durum.yanlis = 0; kaydet();
+    bildir(`Şifre bilindi! (${sira}. tahminde)`);
+    setTimeout(() => { perdeKapat("kilitPerde"); bildinAc(); pin = ""; $("noktalar").classList.remove("dogru"); noktaCiz(); pinMesgul = false; }, 600);
+    return;
+  }
   if (veri) {
     $("noktalar").classList.add("dogru");
     $("asma").classList.add("acik");
     titret(30);
     durum.kasa.acik = true; durum.kasa.pin = pin; durum.yanlis = 0; kaydet();
+    bildir("Kutu açıldı");
     rafCiz();
     setTimeout(() => { perdeKapat("kilitPerde"); sonAc(veri); }, 1000);
     return;
@@ -1151,9 +1269,32 @@ async function dene() {
   durum.yanlis = (durum.yanlis || 0) + 1;
   if (durum.yanlis >= DENEME_HAKKI) { durum.yanlis = 0; durum.kilitBitis = Date.now() + BEKLEME_DK * DK; }
   kaydet();
-  $("kilitMesaj").textContent = window.crypto && crypto.subtle ? KILIT.yanlis : "Bu sayfa güvenli bağlantıyla (https) açılmalı.";
+  bildir(`Şifre denendi, yanlış (${sira}. tahmin)`);
+  $("kilitMesaj").textContent = window.crypto && crypto.subtle ? KILIT.erken[Math.min(kasaErken++, KILIT.erken.length - 1)] : "Bu sayfa güvenli bağlantıyla (https) açılmalı.";
   setTimeout(() => { pin = ""; noktaCiz(); pinMesgul = false; kilitMesajCiz(); }, 550);
 }
+
+/* ---------- Bildin ---------- */
+$("bildinBaslik").textContent = KILIT.bildinBaslik;
+$("bildinAlt").textContent = KILIT.bildin;
+function bildinAc() {
+  const p = $("bildinPatlama"); p.innerHTML = "";
+  for (let k = 0, adet = 16; k < adet; k++) {
+    const s = document.createElement("span"), aci = k / adet * 6.283 + Math.random() * .3, r = 90 + Math.random() * 100;
+    s.textContent = k % 3 ? "✦" : "✧";
+    s.style.setProperty("--dx", (Math.cos(aci) * r).toFixed(1) + "px");
+    s.style.setProperty("--dy", (Math.sin(aci) * r).toFixed(1) + "px");
+    s.style.setProperty("--b", (.7 + Math.random() * .9).toFixed(2) + "rem");
+    s.style.setProperty("--g", (.75 + Math.random() * .3).toFixed(2) + "s");
+    p.appendChild(s);
+  }
+  const b = $("bildin");
+  b.classList.remove("acik"); void b.offsetWidth;
+  b.classList.add("acik"); b.setAttribute("aria-hidden", "false");
+  setTimeout(() => titret([20, 40, 20, 40, 60]), 600);
+}
+function bildinKapat() { $("bildin").classList.remove("acik"); $("bildin").setAttribute("aria-hidden", "true"); }
+$("bildinTamam").onclick = bildinKapat;
 
 /* ---------- Son sürpriz ---------- */
 let V = null, bSay = 0, sonZamanlayici = [];
