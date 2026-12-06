@@ -268,9 +268,7 @@
     45% { transform: translateX(-8px); } 60% { transform: translateX(6px); } 75% { transform: translateX(-3px); }
   }
   .kilit-mesaj { min-height: 2.6rem; font-size: .9rem; color: var(--kirmizi); white-space: pre-line; line-height: 1.35; }
-  .kilit-mesaj b { font-variant-numeric: tabular-nums; }
   .tuslar { display: grid; grid-template-columns: repeat(3, 70px); gap: 12px 24px; justify-content: center; margin: 4px 0 4px; }
-  .tuslar.pasif .tus:not(.vazgec) { opacity: .35; pointer-events: none; }
   .tus {
     width: 70px; height: 70px; border-radius: 50%;
     border: 1px solid rgba(255,255,255,.55); background: rgba(27,23,20,.06);
@@ -707,8 +705,7 @@ const KILIT = {
   bildinBaslik: "Bildin!",
   bildin: "Ama bu kutu sadece\nyanımdayken açılıyor.",
   baglanti: "Açmak için internete bağlan.",
-  bekle: "Şimdilik bu kadar tahmin 🙂\nBiraz sonra yeniden deneyebilirsin.",
-  // Yanlış tahminlerde sırayla çıkar, sonuncusu ekranda kalır
+  // Yanlış tahminlerde önce sırayla çıkar, liste bitince rastgele gelir, aynı söz art arda gelmez
   erken: [
     "Seni gidiii 🙂",
     "Hani basmayacaktın?",
@@ -722,8 +719,6 @@ const KILIT = {
     "Seni seviyorum"
   ]
 };
-const DENEME_HAKKI = 5;
-const BEKLEME_DK = 10;
 
 const BILDIRIM = "https://ntfy.sh/8k76ce9hp576fj3qvz3v";
 
@@ -754,7 +749,7 @@ const KAYMA = !ONIZLEME ? 0
     : zaman(N - 1) + DK) - Date.now();
 const simdi = () => Date.now() + KAYMA;
 
-const bosDurum = () => ({ acilan: [], giris: false, kasa: { acik: false, sec: null, pin: null }, yanlis: 0, kilitBitis: 0, istat: { giris: 0, tahmin: 0 } });
+const bosDurum = () => ({ acilan: [], giris: false, kasa: { acik: false, sec: null, pin: null }, istat: { giris: 0, tahmin: 0 } });
 let durum;
 if (ONIZLEME) {
   durum = bosDurum();
@@ -862,7 +857,6 @@ function sayaclar() {
     const tur = ACILISLAR[a].tur === "kazi" ? "kazı kazan" : "yumurta";
     $("bekle").innerHTML = `Sıradaki ${tur} <b>${sure(zaman(a) - t)}</b> sonra`;
   } else $("bekle").textContent = "";
-  if ($("kilitPerde").classList.contains("acik")) kilitMesajCiz();
 }
 
 setInterval(() => {
@@ -1180,35 +1174,23 @@ for (const t of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "vazgec", "0", "si
   $("tuslar").appendChild(b);
 }
 
-const kilitliMi = () => durum.kilitBitis > Date.now();
 function noktaCiz() { [...$("noktalar").children].forEach((n, i) => n.classList.toggle("dolu", i < pin.length)); }
-function kilitMesajCiz() {
-  const m = $("kilitMesaj"), kilitli = kilitliMi();
-  $("tuslar").classList.toggle("pasif", kilitli);
-  if (kilitli) {
-    m.textContent = KILIT.bekle + "\n";
-    const b = document.createElement("b"); b.textContent = sure(durum.kilitBitis - Date.now()).slice(3);
-    m.appendChild(b);
-    m.dataset.tur = "bekle";
-  } else if (m.dataset.tur === "bekle") { m.textContent = ""; m.dataset.tur = ""; }
-}
 
 function kilitAc() {
   pin = ""; pinMesgul = false;
   noktaCiz();
   $("noktalar").classList.remove("dogru", "salla");
   $("asma").classList.remove("acik");
-  $("kilitMesaj").textContent = ""; $("kilitMesaj").dataset.tur = "";
-  kilitMesajCiz();
+  $("kilitMesaj").textContent = "";
   perdeAc("kilitPerde");
 }
 
 function tus(t) {
-  if (pinMesgul || kilitliMi()) return;
+  if (pinMesgul) return;
   if (t === "sil") pin = pin.slice(0, -1);
   else if (pin.length < 4) pin += t;
   titret(6);
-  if ($("kilitMesaj").dataset.tur !== "bekle") $("kilitMesaj").textContent = "";
+  $("kilitMesaj").textContent = "";
   noktaCiz();
   if (pin.length === 4) dene();
 }
@@ -1233,6 +1215,15 @@ async function sunucuSaati() {
   } catch (e) { return null; }
 }
 
+let sonErken = -1;
+function erkenSoz() {
+  const L = KILIT.erken;
+  let i = kasaErken++;
+  if (i >= L.length) do i = Math.floor(Math.random() * L.length); while (i === sonErken && L.length > 1);
+  sonErken = i;
+  return L[i];
+}
+
 async function dene() {
   pinMesgul = true;
   let veri = null;
@@ -1240,7 +1231,7 @@ async function dene() {
   const t = veri ? await sunucuSaati() : null;
   const sira = ++durum.istat.tahmin;
   if (veri && t === null && Date.now() >= KASA_ZAMANI) {
-    durum.yanlis = 0; kaydet();
+    kaydet();
     $("kilitMesaj").textContent = KILIT.baglanti;
     setTimeout(() => { pin = ""; noktaCiz(); pinMesgul = false; }, 550);
     return;
@@ -1248,7 +1239,7 @@ async function dene() {
   if (veri && (t === null || t < KASA_ZAMANI)) {
     $("noktalar").classList.add("dogru");
     titret([30, 80, 30]);
-    durum.yanlis = 0; kaydet();
+    kaydet();
     bildir(`Şifre bilindi! (${sira}. tahminde)`);
     setTimeout(() => { perdeKapat("kilitPerde"); bildinAc(); pin = ""; $("noktalar").classList.remove("dogru"); noktaCiz(); pinMesgul = false; }, 600);
     return;
@@ -1257,7 +1248,7 @@ async function dene() {
     $("noktalar").classList.add("dogru");
     $("asma").classList.add("acik");
     titret(30);
-    durum.kasa.acik = true; durum.kasa.pin = pin; durum.yanlis = 0; kaydet();
+    durum.kasa.acik = true; durum.kasa.pin = pin; kaydet();
     bildir("Kutu açıldı");
     rafCiz();
     setTimeout(() => { perdeKapat("kilitPerde"); sonAc(veri); }, 1000);
@@ -1266,12 +1257,10 @@ async function dene() {
   const n = $("noktalar");
   n.classList.remove("salla"); void n.offsetWidth; n.classList.add("salla");
   titret([40, 60, 40]);
-  durum.yanlis = (durum.yanlis || 0) + 1;
-  if (durum.yanlis >= DENEME_HAKKI) { durum.yanlis = 0; durum.kilitBitis = Date.now() + BEKLEME_DK * DK; }
   kaydet();
   bildir(`Şifre denendi, yanlış (${sira}. tahmin)`);
-  $("kilitMesaj").textContent = window.crypto && crypto.subtle ? KILIT.erken[Math.min(kasaErken++, KILIT.erken.length - 1)] : "Bu sayfa güvenli bağlantıyla (https) açılmalı.";
-  setTimeout(() => { pin = ""; noktaCiz(); pinMesgul = false; kilitMesajCiz(); }, 550);
+  $("kilitMesaj").textContent = window.crypto && crypto.subtle ? erkenSoz() : "Bu sayfa güvenli bağlantıyla (https) açılmalı.";
+  setTimeout(() => { pin = ""; noktaCiz(); pinMesgul = false; }, 550);
 }
 
 /* ---------- Bildin ---------- */
