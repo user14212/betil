@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1714">
 <meta name="robots" content="noindex">
-<title>Kar küresi ✦</title>
+<title>Bir sürpriz ✦</title>
 <link rel="icon" href="../img/ikon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,10 @@
     background: #b9c0c6;
     box-shadow: 0 0 0 1px rgba(238,240,242,.25), 0 24px 50px rgba(0,0,0,.5), 0 0 60px rgba(238,240,242,.08);
     isolation: isolate;
+    transition: border-radius .9s cubic-bezier(.5,0,.3,1);
   }
+  /* İlk soru bilinene kadar küre yok, yerinde "?" yazan bir kare durur */
+  body:not(.kure-gor) .kure { border-radius: 22px; }
   .kure > * { position: absolute; inset: 0; width: 100%; height: 100%; }
   .foto { object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
   body.acik .foto { opacity: 1; }
@@ -82,6 +85,8 @@
     transition: opacity 2.2s ease .3s;
   }
   body.acik .bugu { opacity: 0; }
+  #kureKar, .cam { transition: opacity .8s ease .5s; }
+  body:not(.kure-gor) #kureKar, body:not(.kure-gor) .cam { opacity: 0; }
   .cam {
     border-radius: 50%; pointer-events: none;
     background:
@@ -111,7 +116,9 @@
     width: calc(var(--d) * .9); height: auto; display: block;
     margin-top: calc(var(--d) * -.108);
     filter: drop-shadow(0 14px 18px rgba(0,0,0,.45));
+    transition: opacity .7s ease .6s, transform .7s cubic-bezier(.3,1.4,.5,1) .6s;
   }
+  body:not(.kure-gor) .taban { opacity: 0; transform: translateY(16px); }
   .taban text { font-family: var(--el); font-weight: 700; }
 
   /* ---------- Soru ---------- */
@@ -186,7 +193,7 @@
 
 
 <main>
-  <div class="etiket">BİR KAR KÜRESİ</div>
+  <div class="etiket" id="etiket">BİR SÜRPRİZ</div>
 
   <div class="kure-alan" id="kureAlan">
     <div class="kure">
@@ -217,7 +224,7 @@
   </div>
 
   <form class="soru" id="soru" autocomplete="off">
-    <p class="soru-ust" id="soruUst">Cam buğulanmış.<br>Silmek için önce şu soruyu bil.</p>
+    <p class="soru-ust" id="soruUst">İçinde ne var?<br>Görmek için önce şu soruyu bil.</p>
     <p class="soru-metin" id="soruMetin"></p>
     <div class="satir">
       <input id="cevap" type="text" placeholder="cevabın" aria-labelledby="soruMetin"
@@ -474,10 +481,27 @@ function hareketIzni() {
     .catch(() => {});
 }
 
+/* ---------- Kareden küreye ---------- */
+// İlk soru bilinince kare küreye döner, taban gelir. Fotoğraf hâlâ buğunun arkasındadır.
+function kureyiGoster(simdi) {
+  document.body.classList.add("kure-gor");
+  $("etiket").textContent = "BİR KAR KÜRESİ";
+  document.title = "Kar küresi ✦";
+  if (simdi) setTimeout(() => kure.salla(.8), 900);
+}
+function kareyeDon() {
+  document.body.classList.remove("kure-gor");
+  $("etiket").textContent = "BİR SÜRPRİZ";
+  document.title = "Bir sürpriz ✦";
+}
+// Daha önce ilk soruyu bilmişse sayfa kare olarak açılıp dönüşmesin
+if (durum.ilk || durum.cevap) kureyiGoster(false);
+
 /* ---------- Açılış ---------- */
 let zamanlayici = [];
 async function ac(veri, ilk) {
   acildi = true;
+  kureyiGoster(false);
   const foto = $("foto");
   foto.src = veri.f;
   $("tamFoto").src = veri.f;
@@ -520,6 +544,7 @@ function ikinciAdim(simdi) {
   $("soruMetin").textContent = SORU2;
   giris.value = ""; giris.placeholder = "şifre"; giris.inputMode = "numeric";
   btn.textContent = "Buğuyu sil";
+  kureyiGoster(simdi);
   if (simdi) { mesaj(""); giris.focus(); }
 }
 
@@ -581,9 +606,9 @@ form.addEventListener("submit", async e => {
 
 // Daha önce açıldıysa cevap tekrar sorulmaz, sadece ilk soruyu bildiyse ikinci sorudan devam eder
 if (KURE && sifreVar && durum.cevap) {
-  coz(durum.cevap).then(v => ac(v, false)).catch(() => { delete durum.cevap; delete durum.ilk; kaydet(); });
+  coz(durum.cevap).then(v => ac(v, false)).catch(() => { delete durum.cevap; delete durum.ilk; kaydet(); kareyeDon(); });
 } else if (KURE && sifreVar && durum.ilk) {
-  ilkDogru(durum.ilk).then(d => { if (d) ikinciAdim(false); else { delete durum.ilk; kaydet(); } });
+  ilkDogru(durum.ilk).then(d => { if (d) ikinciAdim(false); else { delete durum.ilk; kaydet(); kareyeDon(); } });
 }
 
 /* ---------- Fotoğrafın tamamı ---------- */
